@@ -418,6 +418,7 @@ class SimulationService:
 
         if beam is not None:
             self._tod_simulator.beam = BeamOps.normalize(beam)
+            self._materialize_effective_area(frequency_range)
 
         if not self._satellites_are_assembled(satellites):
             if observer is None:
@@ -965,6 +966,38 @@ class SimulationService:
             frequency_range.max,
             res,
         )
+
+    def _materialize_effective_area(
+        self,
+        frequency_range: FrequencyRange | None,
+    ) -> None:
+        """Materializa a área efetiva A_e(ν) na grade da simulação UMA vez.
+
+        A área efetiva é uma propriedade imutável do feixe (A_e = λ²/Ω_A,
+        Kraus). Em vez de recalculá-la a cada fonte — o feixe é o mesmo ao
+        longo de toda a simulação —, a orquestração a materializa uma única
+        vez na grade espectral da simulação e injeta no ``TODSimulator``.
+        """
+        import xarray as xr
+
+        from radioskysims_simulation.domain.simulation.grids import _compute_freq_mhz
+
+        # Override explícito de config dispensa a derivação (escalar barato).
+        if self._tod_simulator.effective_area_m2 is not None:
+            return
+
+        freq_mhz = _compute_freq_mhz(frequency_range)
+        if freq_mhz.size == 0:
+            return
+
+        freq_da = xr.DataArray(
+            freq_mhz * 1e6,
+            dims="frequency",
+            coords={"frequency": freq_mhz * 1e6},
+            name="frequency",
+        )
+        freq_da.attrs["units"] = "Hz"
+        self._tod_simulator.effective_area = self._tod_simulator._resolve_effective_area(freq_da)
 
     @staticmethod
     def _beam_frequency_grid(

@@ -156,7 +156,12 @@ def _observer_block(
             try:
                 from radioskysims_beam.domain.beam.properties import BeamProperties
 
-                ds_props = BeamProperties.compute_properties(beam_obj.dataset)
+                props_getter = getattr(beam_obj, "properties", None)
+                ds_props = (
+                    props_getter()
+                    if callable(props_getter)
+                    else BeamProperties.compute_properties(beam_obj.dataset)
+                )
                 fwhm = _quantiles(np.asarray(ds_props["fwhm"].values, dtype=float))
                 dbi = _quantiles(np.asarray(ds_props["directivity_db"].values, dtype=float))
                 beam_cfg = {

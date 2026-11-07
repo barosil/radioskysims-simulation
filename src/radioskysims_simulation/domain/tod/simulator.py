@@ -54,6 +54,11 @@ class TODSimulator(BeamHandlingMixin):
         self.beam = self._normalize_beam(beam)
         self.gain = gain
         self.effective_area_m2 = effective_area_m2
+        # Área efetiva pré-computada pela orquestração na grade da simulação
+        # (propriedade imutável do feixe, materializada UMA vez). Quando
+        # ``None``, ``simulate_from_source`` deriva A_e do feixe (fallback
+        # para uso standalone/testes).
+        self.effective_area: xr.DataArray | float | None = None
 
     def simulate_from_source(
         self,
@@ -281,9 +286,13 @@ class TODSimulator(BeamHandlingMixin):
             )
             raise ValueError(msg)
 
-        # Área efetiva A_e: override de config ou λ²/Ω_A (Kraus), com Ω_A
-        # integrado do próprio feixe.
-        effective_area = self._resolve_effective_area(freq)
+        # Área efetiva A_e: valor materializado pela orquestração na grade da
+        # simulação ou, em uso standalone, λ²/Ω_A (Kraus) integrado do feixe.
+        effective_area = (
+            self.effective_area
+            if self.effective_area is not None
+            else self._resolve_effective_area(freq)
+        )
 
         # Fonte não polarizada observada em uma polarização instrumental:
         #

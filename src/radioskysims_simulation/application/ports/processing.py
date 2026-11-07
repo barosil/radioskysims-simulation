@@ -16,6 +16,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 import xarray as xr
 from radioskysims_core.domain.common import FrequencyRange, TimeRange
@@ -79,6 +80,12 @@ class ProcessorPort(ABC):
     @abstractmethod
     def dashboard_url(self) -> str | None:
         """URL do dashboard de monitoramento, se disponível (ex: Dask dashboard)."""
+        ...
+
+    @property
+    @abstractmethod
+    def summary(self) -> dict[str, Any]:
+        """Resumo da última execução (batches, falhas, scheduler, etc.)."""
         ...
 
     @abstractmethod

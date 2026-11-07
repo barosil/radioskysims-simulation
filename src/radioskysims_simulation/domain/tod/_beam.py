@@ -84,6 +84,19 @@ class BeamHandlingMixin:
 
         return normalized_beam
 
+    def _beam_properties(self, beam_dataset: xr.Dataset) -> xr.Dataset:
+        """Propriedades físicas do feixe usando o cache do ``Beam`` (quando há).
+
+        Evita recalcular a varredura ``polarization × frequency × angle`` a
+        cada fonte — o feixe é o mesmo ao longo de toda a simulação, então o
+        resultado é computado uma única vez. Adapters/test doubles sem o método
+        ``properties`` caem para o cálculo direto.
+        """
+        properties_getter = getattr(self.beam, "properties", None)
+        if callable(properties_getter):
+            return properties_getter()
+        return BeamProperties.compute_properties(beam_dataset)
+
     def _beam_fwhm_by_frequency(
         self,
     ) -> xr.DataArray | None:
@@ -125,7 +138,7 @@ class BeamHandlingMixin:
             msg = "Beam dataset must contain a frequency coordinate."
             raise ValueError(msg)
 
-        properties = BeamProperties.compute_properties(beam_dataset)
+        properties = self._beam_properties(beam_dataset)
 
         if "fwhm" not in properties:
             msg = "BeamProperties did not produce FWHM."
@@ -212,7 +225,7 @@ class BeamHandlingMixin:
             )
             raise ValueError(msg)
 
-        properties = BeamProperties.compute_properties(beam_dataset)
+        properties = self._beam_properties(beam_dataset)
         if "omega" not in properties:
             msg = "BeamProperties did not produce omega (beam solid angle)."
             raise ValueError(msg)

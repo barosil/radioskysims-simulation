@@ -21,6 +21,7 @@ from radioskysims_radiotelescope.bootstrap.builders import build_configuration
 from radioskysims_skymap.infrastructure.skymap.providers.pysm import PySMSkyMapGeneratorAdapter
 from radioskysims_skymap.infrastructure.skymap.repository.hdf5 import HDF5SkyMapRepository
 from radioskysims_sources.application.services.catalog_services import RadioSourceCatalogService
+from radioskysims_sources.application.services.radio_sources_manager import VIZIER_TAP_SERVERS
 from radioskysims_sources.application.services.satellite_service import SatelliteService
 from radioskysims_sources.application.services.source_assembler import SourceAssembler
 from radioskysims_sources.application.skymap.generate_continuum import GenerateGalaxyMapsUseCase
@@ -260,7 +261,7 @@ def build_simulation_context_dependencies(
     # RadioSourceCatalogService
     # --------------------------------------------------
 
-    vizier_tap = VizierTapIngestAdapter(tap_url=("https://tapvizier.u-strasbg.fr/TAPVizieR/tap"))
+    vizier_tap = VizierTapIngestAdapter(tap_url=VIZIER_TAP_SERVERS)
 
     pg_radio_repo = PostgresRadioSourcesRepository(session_factory=db.session)
 

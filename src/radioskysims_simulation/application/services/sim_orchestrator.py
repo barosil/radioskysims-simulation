@@ -1182,6 +1182,7 @@ class SimOrchestrator:
 
         if beam is not None:
             svc._tod_simulator.beam = BeamOps.normalize(beam)
+            svc._materialize_effective_area(frequency_range)
 
         # Monta satélites com tracks
         if not svc._satellites_are_assembled(satellites):

@@ -33,9 +33,7 @@ def create_simulation_context(
         SimulationContext,
     )
 
-    deps = build_simulation_context_dependencies(
-        telescope=telescope, settings_file=settings_file
-    )
+    deps = build_simulation_context_dependencies(telescope=telescope, settings_file=settings_file)
     return SimulationContext(**deps)
 
 
@@ -63,13 +61,22 @@ def create_sim_orchestrator(
         Orquestrador totalmente injetado com ProcessorPort.
     """
 
+    # Registra o mapmaker binned padrão (TD-001): a factory fica disponível
+    # para ``MapMakingOrchestrator.default()`` sem que a application importe
+    # infraestrutura (HealpyBinnedMapMakerAdapter vive em infrastructure).
+    from radioskysims_simulation.application.orchestrators.mapmaking_orchestrator import (
+        set_default_mapmaker_factory,
+    )
     from radioskysims_simulation.application.services.sim_orchestrator import (
         SimOrchestrator,
     )
-
-    context = create_simulation_context(
-        telescope=telescope, settings_file=settings_file
+    from radioskysims_simulation.infrastructure.mapmaking.healpy_binned import (
+        HealpyBinnedMapMakerAdapter,
     )
+
+    set_default_mapmaker_factory(HealpyBinnedMapMakerAdapter)
+
+    context = create_simulation_context(telescope=telescope, settings_file=settings_file)
 
     # ProcessorPort via DI container (composition root). A factory fica sempre
     # injetada; processor_config cria uma instância adiantada (eager).

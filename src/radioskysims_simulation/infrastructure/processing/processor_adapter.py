@@ -13,6 +13,7 @@ Last modified: 2026-11-05
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
+from typing import Any
 
 import xarray as xr
 from radioskysims_core.domain.common import FrequencyRange, TimeRange
@@ -77,6 +78,11 @@ class ResourceAwareProcessorAdapter(ProcessorPort):
     def dashboard_url(self) -> str | None:
         """URL do dashboard (dask ou None)."""
         return self._processor.dashboard_url
+
+    @property
+    def summary(self) -> dict[str, Any]:
+        """Resumo da última execução (delegado ao processador)."""
+        return self._processor.summary
 
     def batch_budget_mb(self, single_source_mb: float) -> float:
         """Calcula orçamento para um batch."""
